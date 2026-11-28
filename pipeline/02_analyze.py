@@ -433,6 +433,9 @@ def update_knowledge(markdown_block: str) -> None:
 
     start_idx = content.index(start_marker) + len(start_marker)
     end_idx = content.index(end_marker)
+    if end_idx < start_idx:
+        print("  WARNING: Inventory markers are reversed in 02_DATA.md, skipping")
+        return
     new_content = content[:start_idx] + "\n" + markdown_block + "\n" + content[end_idx:]
     write_text_atomic(data_md_path, new_content)
     print(f"  Updated {data_md_path}")

@@ -133,10 +133,14 @@ def test_offline_quickstart_builds_verified_frontend_in_fresh_process(
     tmp_path: Path,
 ) -> None:
     target = tmp_path / "quickstart-project"
+    (tmp_path / ".env").write_text("BATCH_DELAY=invalid\n", encoding="utf-8")
+    environment = _block_sockets_in_subprocesses(tmp_path)
+    environment.pop("BATCH_DELAY", None)
+    environment["PYTHON_DOTENV_DISABLED"] = "0"
     completed = subprocess.run(
         (sys.executable, str(RUNNER_PATH), "--target", str(target)),
         cwd=REPOSITORY_ROOT,
-        env=_block_sockets_in_subprocesses(tmp_path),
+        env=environment,
         capture_output=True,
         text=True,
         check=False,
@@ -392,6 +396,25 @@ def test_existing_empty_external_target_is_safe(
     assert runner._has_valid_ownership_marker(target)
 
 
+def test_failed_build_retains_workspace(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    target = tmp_path / "failed-build"
+
+    def fail_after_copy(path: Path) -> None:
+        (path / "intermediate.txt").write_text("diagnostic", encoding="utf-8")
+        raise RuntimeError("example failure")
+
+    monkeypatch.setattr(runner, "_copy_runtime", fail_after_copy)
+
+    with pytest.raises(RuntimeError, match="example failure"):
+        runner.build(target)
+
+    assert (target / "intermediate.txt").read_text(encoding="utf-8") == "diagnostic"
+    assert runner._has_valid_ownership_marker(target)
+    assert str(target) in capsys.readouterr().err
+
+
 def test_pipeline_processes_receive_cleared_provider_environment(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -414,6 +437,7 @@ def test_pipeline_processes_receive_cleared_provider_environment(
     assert len(received) == len(runner.PIPELINE_STEPS)
     for environment in received:
         assert all(environment[name] == "" for name in runner.OFFLINE_ENVIRONMENT)
+        assert environment["PYTHON_DOTENV_DISABLED"] == "1"
 
 
 def test_failed_check_steps_and_provider_settings_fail_verification(

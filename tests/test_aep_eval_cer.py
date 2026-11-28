@@ -7,6 +7,7 @@ Levenshtein rate and the fidelity/scope decomposition.
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -77,6 +78,15 @@ def test_transcription_reader_resolves_conventions_and_scope():
         HSA, "transcription-json", FIXTURES / "transcription.json"
     )
     assert full.endswith("Adresse nicht verglichen")
+
+
+def test_duplicate_number_in_transcription_is_rejected(tmp_path: Path) -> None:
+    data = json.loads((FIXTURES / "transcription.json").read_text(encoding="utf-8"))
+    data["pages"].append(data["pages"][0])
+    path = tmp_path / "duplicate.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate transcription page 1"):
+        profiles.read_side(HSA, "transcription-json", path)
 
 
 def test_marker_syntax_matches_the_pipeline_definition():

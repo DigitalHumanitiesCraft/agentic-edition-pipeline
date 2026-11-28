@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-09-08
-updated: 2026-09-30
+updated: 2026-11-28
 ---
 
 # Template overview
@@ -33,27 +33,27 @@ Epistemic infrastructure as a general concept also applies to research environme
 
 The architecture keeps the choice of the harness model independent of the choice of processing methods. The template supplies Python scripts, a native JavaScript frontend and adapters for Gemini, OpenAI, Anthropic and Ollama. Further models, specialised OCR or HTR systems (optical character recognition, handwritten text recognition) and other machine-learning methods need a matching adapter or converter. Technology independence here means the possibility of a justified substitution, while the supplied implementation has concrete technical prerequisites.
 
-The documents `01_PROJECT.md` to `05_DESIGN.md` hold the open settings of an individual edition. Template maintenance and isolated tests keep these placeholders. A fork takes over methods and contracts and makes its own decisions about sources, rights, editorial conventions and models. [[00_INDEX]] explains which records a fork inherits. The historical cases and their provenance are documented in [[lineage]].
+The [knowledge index](../00_INDEX.md#fork-inheritance) describes which methods, contracts and records a fork inherits. Each edition sets its own sources, rights, editorial conventions and models. The [case comparison](lineage.md) documents the origins of the shared core.
 
 ## Working and documentation contract
 
-[AGENTS.md](../../AGENTS.md) holds the shared working contract for every AI harness, including adapters for further methods, the separation of harness and processing models and the separate states of text quality, schema validity and scholarly acceptance. The README explains the repository and its limits, and the commands are in [SETUP.md](../../SETUP.md) and the [processing reference](../../reference/pipeline.md). The numbered scripts describe one supplied processing path and keep their names, and existing transcriptions and TEI files allow other entry points. The inspection interface and the edition model take shape with the first sample, and design accompanies the pipeline without being a mandatory step. Concrete research corpora stay in the provenance documents and never become default configuration. Knowledge documents are English, and [[decisions]] records their division into edition configuration in `knowledge/`, fixed contracts in `reference/` and template knowledge in `knowledge/template/`.
+[AGENTS.md](../../AGENTS.md) holds the shared working contract for every AI harness, including adapters for further methods, the separation of harness and processing models and the separate states of text quality, schema validity and scholarly acceptance. The [README](../../README.md) explains the repository and its limits, and the commands are in [SETUP.md](../../SETUP.md) and the [processing reference](../../reference/pipeline.md). The numbered scripts describe one supplied processing path and keep their names, and existing transcriptions and TEI files allow other entry points. The inspection interface and the edition model take shape with the first sample, and design accompanies the pipeline without being a mandatory step. Concrete research corpora stay in the provenance documents and never become default configuration. Knowledge documents are English, and [[decisions]] records their division into edition configuration in `knowledge/`, fixed contracts in `reference/` and template knowledge in `knowledge/template/`.
 
 ## Implemented correction contract
 
 Version 0.10.0 added local editing of canonical transcription files through the browser and the same local API for agents. A text correction keeps the raw text, sets the page to `in_review` and creates a stored change event. Proposals have their own storage place and change neither source text nor acceptance.
 
-Before a stored state is taken over, deterministic quality assessment, text preservation and the configured RelaxNG schema must pass. Canonical JSON, TEI and browser data are prepared together. Conflicts discard no user input. Previous file states allow recovery, and a detected interrupted write blocks further writes until recovery. The [local review contract](../../reference/local-review.md) and the [provider records](../../reference/provider-records.md) describe the implemented contracts.
+Before a correction replaces the current state, the service runs deterministic quality assessment, verifies text preservation in TEI and checks the configured RelaxNG schema. Page verification and acceptance are recorded separately with [`update_review.py`](../../pipeline/update_review.py). Canonical JSON, TEI and browser data are prepared together. Conflicts discard no user input. Previous file states allow recovery, and a detected interrupted write blocks further writes until recovery. The [local review contract](../../reference/local-review.md) and the [provider records](../../reference/provider-records.md) describe the implemented contracts.
 
 Optional annotations can bind their input text. Stale annotations are shown and block publication. Their renewal is project-specific, and the template introduces no automatic entity recognition or layout reconstruction.
 
-The interface shows write capability, current text, raw text, change history and provenance. Synthetic tests check stored corrections through to the delivered TEI. Call records and reusable chunk calls extend the transcription path. New provider runs and a scholarly review of transcriptions are outside the technical test evidence.
+The interface shows write capability, current text, raw text, change history and provenance. Synthetic tests check stored corrections through to the delivered TEI. Call records and reusable chunk calls extend the transcription path. The [offline quickstart](../../examples/offline-quickstart/README.md) starts from prepared synthetic transcriptions. A separate [0.11.0 test run](../journal.md#2026-11-15-evaluation-round-2-and-a-local-provider-run) used a local model to transcribe a synthetic PDF.
 
 ## Status and scope
 
-Observations from two local test instances and a [recorded session video](https://youtu.be/krL-xMxTa_c) specified the requirements on metadata provenance, model context and annotation review. The research data and rights decisions of these instances remain outside the template. The [evaluation reference](../../reference/evaluation.md) limits the evidential value of technical tests and of the video observations.
+Observations in the [two local video demonstrations](lineage.md#video-demonstrations-of-september-2026) informed requirements on metadata provenance, model context and annotation review. The [evaluation reference](../../reference/evaluation.md) distinguishes these observations from technical tests and scholarly review.
 
-Scholarly acceptance takes place in each edition project. User acceptance of the template extension is still required separately. [[journal]] documents the verified scope, and the public Git state documents the published version.
+Scholarly acceptance takes place in each edition project. User acceptance of the template extension is a separate step. The [journal](../journal.md) records the checks performed and the pending release decision.
 
 ## Open requirements
 

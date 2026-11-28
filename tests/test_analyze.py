@@ -244,6 +244,29 @@ def test_main_writes_the_inventory_and_the_knowledge_table(monkeypatch, data, ca
     assert table in capsys.readouterr().out
 
 
+def test_main_preserves_knowledge_when_inventory_markers_are_reversed(
+    monkeypatch: pytest.MonkeyPatch,
+    data: SimpleNamespace,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _pages(data.sources / "images" / "scan", ".png", 1)
+    data.knowledge.mkdir()
+    document = data.knowledge / "02_DATA.md"
+    original = (
+        b"# Data\r\n<!-- INVENTAR_END -->\r\nManual notes.\r\n"
+        b"<!-- INVENTAR_START -->\r\nEnd of file.\r\n"
+    )
+    document.write_bytes(original)
+    monkeypatch.setattr(step2, "ensure_dirs", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["02_analyze.py", "--update-knowledge"])
+
+    step2.main()
+
+    assert document.read_bytes() == original
+    assert read_json(data.inventory)["documents"][0]["id"] == "scan"
+    assert "markers are reversed" in capsys.readouterr().out
+
+
 def test_main_exits_nonzero_on_an_unusable_source_tree(monkeypatch, data, capsys):
     _source_manifest(data, [], version="9.0")
     monkeypatch.setattr(step2, "ensure_dirs", lambda: None)

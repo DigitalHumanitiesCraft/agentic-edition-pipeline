@@ -8,7 +8,7 @@ From the repository root, run:
 uv run python examples/offline-quickstart/run.py
 ```
 
-The runner creates `.aep-quickstart/` and copies the pipeline, schemas, references, evaluation module, viewer, operator documents and synthetic evaluation fixtures into it. It copies the template's `knowledge/` and overlays the filled example documents `01_PROJECT.md` to `05_DESIGN.md`, then places the example transcriptions under `data/processed/transcriptions/`. API credentials and research corpora are never copied, and every provider variable is cleared for the child processes.
+The runner creates `.aep-quickstart/` and copies the pipeline, schemas, references, evaluation module, viewer, operator documents and synthetic evaluation fixtures into it. It copies the template's `knowledge/` and overlays the filled example documents `01_PROJECT.md` to `05_DESIGN.md`, then places the example transcriptions under `data/processed/transcriptions/`. API credentials and research corpora are never copied, and every provider variable is cleared for the child processes. The runner disables `.env` loading in those processes, including from parent directories.
 
 In the workspace it runs, through their command-line interfaces:
 
@@ -18,7 +18,7 @@ In the workspace it runs, through their command-line interfaces:
 4. The frontend build (`06_build_frontend.py`).
 5. `aep_eval` on the synthetic fixture manifest, writing to `results/evaluation/`. The fixtures include a deliberately invalid TEI, so the aggregate `relaxng valid 1/2` is the expected result.
 
-The schema and evaluation steps always run, and their exit statuses become checks. When every check passes, the runner writes `quickstart-report.json` with the checks, the object IDs, the schema target, the evaluation manifest, a check that the provider settings were cleared and the ownership marker. A failing build step or check ends the run with an error and removes the workspace.
+The schema and evaluation steps always run, and their exit statuses become checks. When every check passes, the runner writes `quickstart-report.json` with the checks, the object IDs, the schema target, the evaluation manifest, a check that the provider settings were cleared and the ownership marker. A failing build step or check ends the run with an error and prints the retained workspace path. Inspect the intermediate outputs there before retrying with `--force` or removing the workspace with `--clean`.
 
 ## Target and ownership
 

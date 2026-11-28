@@ -10,12 +10,12 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-08-31
-updated: 2026-09-27
+updated: 2026-11-28
 ---
 
 # Lineage and case comparison
 
-The Agentic Edition Pipeline is a reusable project template for digital scholarly editions. It connects executable processing steps, a shared data contract, project knowledge, checkpoints, schema validation and a static publication interface. Each edition project adds its own sources, editorial rules, TEI profile, research purpose and scholarly acceptance decisions. The template grew out of three edition cases, and a comparison of their repositories determined which of their features form its shared core.
+The Agentic Edition Pipeline is a reusable project template for digital scholarly editions. It connects executable processing steps, a shared data contract, project knowledge, checkpoints, schema validation and a static publication interface. Each edition project adds its own sources, editorial rules, TEI profile, research purpose and scholarly acceptance decisions. The template grew out of the earlier Hersch and SZD workflows. A comparison with DoCTA, an independent application of the architecture, helped delimit the shared core.
 
 ## Three edition cases
 
@@ -27,7 +27,7 @@ The three real edition cases are Hersch, the edition project of the Zentralbibli
 | SZD | `szd-htr-ocr-pipeline` | Processing of a large and heterogeneous holding, material-specific prompt groups, quality signals and a correction interface | Founding case that predates the reusable template |
 | DoCTA | `DoCTA` | Transfer of the architecture to Tyrolean court records with Transkribus sources, separate reference states and review candidates, rule-based TEI generation and a static edition | Independent application of the generalised architecture |
 
-These three cases form the empirical basis of the project. Hersch and SZD show from which real editorial problems the general pipeline was developed, and DoCTA shows its transfer to a new holding. The different origins stay relevant for statements about reuse and technical descent.
+The [levels of reuse](#levels-of-reuse) distinguish contributions to the founding design, direct template descent and architectural transfer.
 
 ## Technical sources
 
@@ -44,7 +44,7 @@ They belong to the technical provenance. The three primary research cases remain
 
 ### Synthetic offline example
 
-`examples/offline-quickstart/` creates an isolated local project from the current template. It checks rule-based validation, TEI generation, schema validation, the frontend build and the evaluation module on two synthetic objects. The test covers the executable command path and its safety boundaries. External model services, facsimiles and scholarly edition quality are outside its scope.
+The [offline quickstart](../../examples/offline-quickstart/README.md) creates an isolated local project from the current template and starts from prepared transcription JSON. It checks rule-based validation, TEI generation, schema validation, the frontend build and the evaluation module on two synthetic objects. The test covers the executable command path and its safety boundaries. External model services, facsimiles and scholarly edition quality are outside its scope.
 
 ### Schuchardt test instance
 
@@ -84,7 +84,7 @@ DoCTA is an architectural transfer. A shared Git descent from the template is no
 
 ## Evidence boundary
 
-Hersch and SZD document the scholarly and technical starting point of the generalisation. DoCTA documents the application of the architecture in an independent project. The synthetic offline example checks the current rule-based core. The Schuchardt instance documents a run on real material starting from prepared transcriptions. A complete corpus run on the current template state supported by an external model service, with scholarly review and user acceptance, has not been completed.
+The synthetic offline example checks the current rule-based core. The [journal](../journal.md#2026-11-15-evaluation-round-2-and-a-local-provider-run) records a separate transcription run on synthetic data with a local model. The Schuchardt instance documents a historical run on real material starting from prepared transcriptions. A completed and accepted run of the current template with real sources, a processing model, rights clearance and scholarly review remains outstanding.
 
 ## Comparison of the three cases
 

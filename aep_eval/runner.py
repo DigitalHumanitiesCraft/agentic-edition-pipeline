@@ -65,6 +65,7 @@ def evaluate_cer(fx: Fixture) -> Record:
         hypothesis_kind=fx.hypothesis.kind,
         reference_kind=fx.reference.kind,
         pages=pages,
+        reference_pages=ref_pages,
     )
     rec.status = "ok"
     rec.value = getattr(result, prof.value_field)

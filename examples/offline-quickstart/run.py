@@ -20,7 +20,6 @@ See knowledge/decisions.md, ADR-007.
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import os
 import shutil
@@ -264,6 +263,8 @@ def _offline_environment() -> dict[str, str]:
     """Child-process environment with every provider setting cleared."""
     environment = os.environ.copy()
     environment.update(OFFLINE_ENVIRONMENT)
+    # The copied config must not read a .env above the isolated workspace.
+    environment["PYTHON_DOTENV_DISABLED"] = "1"
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     return environment
 
@@ -357,8 +358,7 @@ def build(target: Path, force: bool = False) -> dict:
         exit_status = _run_pipeline(target, environment)
         return _verify_outputs(target, exit_status, environment)
     except Exception:
-        with contextlib.suppress(ValueError):
-            _remove_owned_target(target)
+        print(f"DIAGNOSTICS  quickstart workspace retained: {target}", file=sys.stderr)
         raise
 
 

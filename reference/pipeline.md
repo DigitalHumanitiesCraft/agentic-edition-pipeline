@@ -37,7 +37,7 @@ uv run python pipeline/02_analyze.py
 uv run python pipeline/02_analyze.py --update-knowledge --format markdown
 ```
 
-Step 2 scans `data/sources/`, merges the optional `data/sources/manifest.json` and adds materialized images from `data/processed/images/`. It writes `data/inventory.json`, whose records carry a `transcribable` flag that is true only for documents with page images. `--update-knowledge` replaces the block between the `INVENTAR_START` and `INVENTAR_END` markers in `knowledge/02_DATA.md` with an English table whose Step 3 column shows which documents step 3 reads. `--format markdown` prints that table instead of the JSON. The step always scans the whole corpus and detects no languages.
+Step 2 scans `data/sources/`, merges the optional `data/sources/manifest.json` and adds materialized images from `data/processed/images/`. It writes `data/inventory.json`, whose records carry a `transcribable` flag that is true only for documents with page images. `--update-knowledge` replaces the block between the `INVENTAR_START` and `INVENTAR_END` markers in `knowledge/02_DATA.md` with an English table whose Step 3 column shows which documents step 3 reads. If either marker is missing or the end precedes the start, step 2 reports the problem and leaves the Markdown unchanged. It still writes the JSON inventory. `--format markdown` prints that table instead of the JSON. The step always scans the whole corpus and detects no languages.
 
 ## Remote facsimiles
 

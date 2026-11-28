@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: active
 created: 2026-04-03
-updated: 2026-11-15
+updated: 2026-11-28
 ---
 
 # Journal
@@ -26,7 +26,7 @@ The agent appends one entry per work session with date, goal, verified result an
 - `knowledge/00_INDEX.md`, `knowledge/template/overview.md` and `knowledge/template/lineage.md` carry `status: complete` beside the research-preview label. The field states document maturity, and whether it stays is open.
 - Step 4 does not treat a change of its deterministic rules as staleness. Recomputing on such a change would also discard paid judge results, so a fix needs a design that renews only the deterministic part (entry of 15 November 2026).
 - A review save replaces the judge findings of unedited pages in the validated file, and they survive only in the backup (entry of 15 November 2026).
-- Robustness gaps found in review round 3 without a fix yet: step 1 and the facsimile fetcher share `data/processed/images/errors.json`, so one run clears the other's failures; a failed call-record write in `call_records.py` can replace the original provider error, and a non-JSON provider body is not recorded; the viewer does not show unreadable proposals; the offline quickstart removes its workspace with the diagnostics on any failure and its copied `config.py` can read settings from a `.env` in a parent directory; step 2 duplicates content when the inventory markers in `02_DATA.md` are reversed; `review_state.py` assumes the TEI has the matching `pb` and a `titleStmt` (entry of 15 November 2026).
+- Robustness gaps found in review round 3 without a fix yet: step 1 and the facsimile fetcher share `data/processed/images/errors.json`, so one run clears the other's failures; a failed call-record write in `call_records.py` can replace the original provider error, and a non-JSON provider body is not recorded; the viewer does not show unreadable proposals; `review_state.py` assumes the TEI has the matching `pb` and a `titleStmt` (entry of 15 November 2026).
 - A stable version 1.0 needs a completed and accepted run with a real edition project: a corpus with cleared rights, a paid pilot with a chosen model and cost limit, a named person for the scholarly review and acceptance, and a decision on publishing that project's site. The questions are with the operator (entry of 15 November 2026). The proposed goal for the next iteration (0.12.0), awaiting the operator's confirmation: run the pipeline on a small public-domain real corpus with a paid pilot under a cost limit and measure transcription quality against a reference checked by a named person, as the first step towards `validated` (entry of 18 November 2026).
 
 ## Format
@@ -461,3 +461,23 @@ Round 3 ran two read-only reviewers with full reading. The documentation reviewe
 Following the convention, version 0.11.0 carries the review state `reviewed`. README and `CHANGELOG.md` state it, and the changelog names what was checked and by what, and what stayed unchecked.
 
 Evidence: `uv run pytest -q` passed with 515 tests, `ruff check`, `ruff format --check`, `uv lock --check` and `git diff --check` were clean.
+
+### 2026-11-28 Template curation and offline checks
+
+#### Goal
+
+Check the template's knowledge against its implementation and correct reproduced faults in the offline path, inventory and evaluation.
+
+#### Result
+
+The index now routes readers to evaluation and publication checks. The template overview and lineage distinguish the founding Hersch and SZD workflows, the independent architectural transfer in DoCTA, the isolated offline quickstart and the documented local model run on synthetic material.
+
+Step 2 detects reversed inventory markers and leaves the knowledge file intact while writing the JSON inventory. The offline quickstart disables dotenv loading in its child processes and keeps its output directory when a build or check fails. The runner reports where to inspect the retained files.
+
+The evaluation rejects page selections it cannot fulfil. Missing or duplicate transcription pages and unsupported selections on plain text or TEI produce fixture errors. Results retain the declared page selections for both comparison inputs. Existing valid fixture results were compared with the previous run.
+
+Verification: 523 tests passed on Windows with the locked Python 3.11 environment, including the offline quickstart. Lockfile, Ruff lint and format checks passed. The checks in this session use synthetic data.
+
+#### Next steps
+
+The outstanding questions in the Open section remain in effect.

@@ -10,14 +10,14 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-04-03
-updated: 2026-09-30
+updated: 2026-11-28
 ---
 
 # Knowledge index
 
 The knowledge base holds the decisions of an edition and the records of its work for an AI harness, and [AGENTS.md](../AGENTS.md) holds the shared working contract. Read the documents the current task needs.
 
-While `01_PROJECT.md` to `05_DESIGN.md` still contain `[TODO]` fields, the repository is not yet configured for a concrete edition. Work through [SETUP.md](../SETUP.md) before processing a real corpus. Template maintenance that was explicitly commissioned follows [[overview]], uses isolated synthetic tests and leaves the edition placeholders open.
+While `01_PROJECT.md` to `05_DESIGN.md` still contain `[TODO]` fields, the repository is not yet configured for a concrete edition. Work through [SETUP.md](../SETUP.md) before processing a real corpus. Template maintenance follows the [overview](template/overview.md), uses isolated synthetic tests and leaves the edition placeholders open. The [offline quickstart](../examples/offline-quickstart/README.md) runs the deterministic path from prepared transcription JSON.
 
 ## Document roles
 
@@ -35,7 +35,7 @@ These documents are filled for each fork. The scripts read the field table of `0
 
 ### Fixed contracts
 
-These documents under `reference/` describe the behaviour of the supplied code and are the same in every fork.
+These documents under `reference/` describe the behaviour of the supplied code. A fork inherits them at its chosen template state and documents adaptations to their behaviour in its own repository.
 
 | Document | Content |
 |---|---|
@@ -80,6 +80,8 @@ The script names carry the numbers of the processing steps. They are independent
 | Inspection design | none | [[01_PROJECT]], [[03_CONTEXT]], [[04_TEI_MAPPING]], [[05_DESIGN]] |
 | Frontend | `pipeline/06_build_frontend.py` | [[01_PROJECT]], [[05_DESIGN]], [data contract](../reference/data-contract.md) |
 | Review and correction | `pipeline/update_review.py`, `pipeline/review_server.py` | [[03_CONTEXT]], [local review contract](../reference/local-review.md) |
+| Evaluation | [`python -m aep_eval`](../aep_eval/__main__.py) | [Evaluation reference](../reference/evaluation.md) |
+| Publication checks | [`pipeline/check_publication.py`](../pipeline/check_publication.py) | [Processing reference](../reference/pipeline.md#publication-gate) |
 
 [SETUP.md](../SETUP.md) describes the setup and alternative entry points. Historical edition cases serve provenance checks, and their metadata, rights and conventions do not pass into a new fork unchecked.
 

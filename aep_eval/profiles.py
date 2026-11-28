@@ -201,11 +201,24 @@ def read_transcription_json(path: Path, pages: list[int] | None) -> str:
     recognition error. Illegibility notes are matched by ILLEGIBLE_ANY_NOTE.
     """
     record = json.loads(path.read_text(encoding="utf-8"))
-    by_number = {int(p.get("page", 0)): p for p in record.get("pages", [])}
+    by_number = {}
+    for page in record.get("pages", []):
+        number = int(page.get("page", 0))
+        if number in by_number:
+            raise ValueError(f"duplicate transcription page {number}: {path}")
+        by_number[number] = page
+
+    if pages is not None:
+        if len(pages) != len(set(pages)):
+            raise ValueError(f"page scope contains duplicate selections: {path}")
+        missing = [number for number in pages if number not in by_number]
+        if missing:
+            raise ValueError(
+                f"page scope selects missing transcription pages {missing}: {path}"
+            )
+
     order = pages if pages is not None else sorted(by_number)
-    text = "\n".join(
-        by_number[n].get("transcription", "") for n in order if n in by_number
-    )
+    text = "\n".join(by_number[n].get("transcription", "") for n in order)
     text = re.sub(UNCERTAIN, "", text)
     text = re.sub(ILLEGIBLE_ANY_NOTE, "", text)
     text = re.sub(STRIKETHROUGH, r"\1", text)
@@ -216,7 +229,10 @@ def read_side(
     profile: Profile, kind: str, path: Path, pages: list[int] | None = None
 ) -> str:
     """Comparison text of one side of a fixture, normalised for the profile.
-    The manifest schema restricts `kind` to KINDS."""
+    The manifest schema restricts `kind` to KINDS. Page scope requires a
+    transcription JSON with numbered pages."""
+    if pages is not None and kind != "transcription-json":
+        raise ValueError(f"page scope is unsupported for {kind}: {path}")
     if kind == "text":
         raw = path.read_text(encoding="utf-8")
     elif kind == "transcription-json":

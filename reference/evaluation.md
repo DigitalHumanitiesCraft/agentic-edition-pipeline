@@ -38,7 +38,9 @@ uv run python -m aep_eval tests/fixtures/evaluation/manifest.json --out results/
 uv run python -m aep_eval MANIFEST --out DIR --strict --fail-fast
 ```
 
-The [fixture manifest schema](../schemas/evaluation-fixture.schema.json) declares hypothesis, reference, scope, reference class, maturity tier, Git anchor and file hashes. Results are written as `results.json` under the [result schema](../schemas/evaluation-result.schema.json) and as `report.md`.
+The [fixture manifest schema](../schemas/evaluation-fixture.schema.json) declares hypothesis, reference, scope, reference class, maturity tier, Git anchor and file hashes. The optional `scope` string labels the comparison. On a `transcription-json` side, `pages` selects unique page numbers in the specified order. Missing or duplicate pages and page selections on other input kinds produce fixture errors. Select the matching comparison text before the run when using an excerpt from plain text or TEI.
+
+Results are written as `results.json` under the [result schema](../schemas/evaluation-result.schema.json) and as `report.md`. The JSON CER details record the hypothesis page selection in `pages` and the reference page selection in `reference_pages`. The synthetic example includes one invalid TEI fixture, so running that manifest with `--strict` returns 1 and writes both reports.
 
 The existing profile identifiers are kept for compatibility:
 
