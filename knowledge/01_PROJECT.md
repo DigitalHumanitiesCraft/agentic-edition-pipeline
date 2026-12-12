@@ -10,12 +10,12 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: stub
 created: 2026-04-03
-updated: 2026-09-27
+updated: 2026-12-12
 ---
 
 # Project
 
-The field table is read by the scripts. Step 5 writes its values into the TEI header following the [TEI base mapping](../reference/tei-mapping.md), and step 6 and the local review server take the edition title from it. A row counts only when its label equals one of the labels below, and a value starting with `[TODO` counts as missing. Keep the labels unchanged. The scripts also accept the German labels `Projektname`, `Titel`, `Herausgeber`, `Editionstyp`, `Sprache` and `Lizenz` and the variants `Publisher` and `Licence`, and the first filled row of a field wins.
+The field table is read by the scripts. Step 5 writes its values into the TEI header following the [TEI base mapping](../reference/tei-mapping.md), and step 6 and the local review server take the edition title from it. The parser trims whitespace and compares field labels using Unicode case folding, and a value starting with `[TODO` counts as missing. Keep the labels unchanged. The scripts also accept the German labels `Projektname`, `Titel`, `Herausgeber`, `Editionstyp`, `Sprache` and `Lizenz` and the variants `Publisher` and `Licence`, and the first filled row of a field wins.
 
 | Field | Value | Read by the scripts as |
 |---|---|---|
@@ -24,7 +24,7 @@ The field table is read by the scripts. Step 5 writes its values into the TEI he
 | Institution | [TODO] | `publicationStmt/publisher` |
 | Edition type | [TODO] | line-break rule of the body, see Edition type below |
 | Language | [TODO] | BCP 47 language code of the edition text, `langUsage/language/@ident` for documents without their own language |
-| License | [TODO] | `publicationStmt/availability/licence` |
+| License | [TODO] | With a publisher, `publicationStmt/availability/licence`. Without a publisher, `publicationStmt/p`. An empty field adds no licence statement. |
 | Project period | [TODO] | documentation only |
 | Contact | [TODO] | documentation only |
 | Repository URL | [TODO] | documentation only |

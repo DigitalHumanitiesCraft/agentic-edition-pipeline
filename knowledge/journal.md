@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: active
 created: 2026-04-03
-updated: 2026-11-28
+updated: 2026-12-12
 ---
 
 # Journal
@@ -481,3 +481,7 @@ Verification: 523 tests passed on Windows with the locked Python 3.11 environmen
 #### Next steps
 
 The outstanding questions in the Open section remain in effect.
+
+### 2026-12-12 Offline prerequisites and publication metadata
+
+Checked the [quickstart](../examples/offline-quickstart/README.md) against the runner and the [project fields](01_PROJECT.md) against the configuration parser and TEI generator. The independent reading identified two limits. Dependency installation may need a network connection and a failed build can prevent later checks. A licence without a publisher appears as prose. The edition placeholders and the [template lineage](template/lineage.md) remain unchanged. The Hersch experiment supplies no acceptance evidence for this template. Release and project-specific verification remain open.

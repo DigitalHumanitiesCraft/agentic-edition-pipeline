@@ -2,7 +2,7 @@
 
 > Research preview, version 0.11.0, reviewed: independent agent reviews found no material problem, and no person has validated it. There is no stable release. The template itself is tested only on synthetic data. Earlier development runs in separate repositories used historical documents, but no edition project has yet completed and accepted a run with real sources, a real provider, rights clearance and scholarly review. The Agentic Edition Pipeline is a research prototype developed with coding agents. It is a repository template for digital edition workflows that an AI harness operates. The template is under active development. It is not a finished or supported product, and its results need checking before any reuse. Feedback belongs in the [issues of the repository](https://github.com/DigitalHumanitiesCraft/agentic-edition-pipeline/issues).
 
-A forkable repository template for digital edition workflows operated with an AI harness, the working environment in which an agent reads the repository, runs tools and changes files. The template combines a knowledge base for the edition's decisions with Python scripts, prompts and data contracts for image transcription, quality assessment, TEI-XML generation, local correction and static publication.
+In a fork, the agent uses its harness to read the repository, run tools and change files. The template combines a knowledge base for the edition's decisions with Python scripts, prompts and data contracts for image transcription, quality assessment, TEI-XML generation, local correction and static publication.
 
 The [conceptual basis](knowledge/template/overview.md#conceptual-basis) defines an agent-supported edition workflow and the epistemic infrastructure of the edition project, including human responsibility for scholarly and technical review.
 
@@ -10,7 +10,7 @@ The deterministic workflow and the local correction service have automated tests
 
 ## Quickstart
 
-With Python 3.11+ and [uv](https://docs.astral.sh/uv/) installed, build a synthetic edition without an API key, network access or research data:
+Install Python 3.11+ and [uv](https://docs.astral.sh/uv/), then run `uv sync --locked`. The initial installation may need network access. Once the dependencies are available, the [quickstart](examples/offline-quickstart/README.md) builds a synthetic edition offline without an API key or research data.
 
 ```console
 uv run python examples/offline-quickstart/run.py
