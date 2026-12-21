@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: active
 created: 2026-04-03
-updated: 2026-12-12
+updated: 2026-12-21
 ---
 
 # Journal
@@ -485,3 +485,9 @@ The outstanding questions in the Open section remain in effect.
 ### 2026-12-12 Offline prerequisites and publication metadata
 
 Checked the [quickstart](../examples/offline-quickstart/README.md) against the runner and the [project fields](01_PROJECT.md) against the configuration parser and TEI generator. The independent reading identified two limits. Dependency installation may need a network connection and a failed build can prevent later checks. A licence without a publisher appears as prose. The edition placeholders and the [template lineage](template/lineage.md) remain unchanged. The Hersch experiment supplies no acceptance evidence for this template. Release and project-specific verification remain open.
+
+### 2026-12-21 Project fields and line breaks in a fork
+
+An incomplete `| Editor |` row consumed the opening pipe of the next row. When that row specified a normalised transcription, step 5 kept a line break that the edition had asked to join. The shared parser now reads each row independently as required by ADR-016. The regression test in `tests/test_data_contract.py` reproduces the failure with the old parser and checks the paragraph in the generated TEI. The [fork instructions](00_INDEX.md#fork-inheritance) also explain how to preserve references to the inherited template.
+
+The locked environment, Ruff lint and formatting checks and the full synthetic pytest suite passed on Windows. The check establishes the mapping for the sample paragraph. The edition team still decides how to transcribe its sources.

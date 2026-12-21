@@ -121,6 +121,20 @@ def test_normalised_edition_type_joins_lines(fixture_validated, edition_type):
     assert first_p.text == "Erste Zeile Zweite Zeile"
 
 
+def test_incomplete_project_row_keeps_next_line_break_setting(
+    tmp_path, fixture_validated
+):
+    path = tmp_path / "01_PROJECT.md"
+    path.write_text(
+        "| Editor |\n| Edition type | Normalised transcription |\n",
+        encoding="utf-8",
+    )
+    root, _ = _generate_root(fixture_validated, config.project_info(path))
+    first_p = root.find(".//tei:body//tei:p", NS)
+    assert first_p.find("tei:lb", NS) is None
+    assert first_p.text == "Erste Zeile Zweite Zeile"
+
+
 def test_foreign_text_stays_out_of_edited_body(fixture_validated):
     root, _ = _generate_root(fixture_validated)
     p_texts = ["".join(p.itertext()) for p in root.findall(".//tei:body//tei:p", NS)]

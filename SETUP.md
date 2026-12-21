@@ -22,9 +22,7 @@ Keep credentials out of Git and public assets. The deterministic steps need no p
 
 ## Inherit the template record
 
-`knowledge/decisions.md` and `knowledge/journal.md` start with the template's history. A fork keeps those entries as its inherited record and appends its own decisions and journal entries below a heading that names the fork.
-
-`knowledge/template/` describes the reusable template and its lineage. A fork may keep it as reference or delete it. Deleting it also means removing the references to it from `README.md` and `AGENTS.md`.
+Follow [Fork inheritance](knowledge/00_INDEX.md#fork-inheritance) to distinguish the edition's decisions and open questions from the inherited template history and keep the references to that history usable.
 
 ## Configure the edition
 
@@ -41,6 +39,8 @@ The numbered knowledge documents record the decisions for this corpus. Writing a
 ### Project fields
 
 The scripts read only those rows of the field table in `01_PROJECT.md` whose label matches one of the following exactly, ignoring case. A value that is empty or starts with `[TODO` counts as missing, and other rows of the table are not read by any script.
+
+Keep the field label and value on one line between pipe characters. Each row stands alone. An incomplete row such as `| Editor |` must leave the following `| Edition type | Normalised transcription |` intact. Check a paragraph with two lines in the generated TEI. A normalised transcription should join them with a space, while a diplomatic transcription should preserve the break as `<lb/>`.
 
 | Label | Also accepted | Effect |
 |---|---|---|

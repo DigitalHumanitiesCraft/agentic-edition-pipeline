@@ -123,7 +123,7 @@ PROJECT_FIELDS = {
     "licence": "license",
     "lizenz": "license",
 }
-_TABLE_ROW = re.compile(r"^\|\s*(.+?)\s*\|\s*(.*?)\s*\|", re.MULTILINE)
+_TABLE_ROW = re.compile(r"^\|([^|\r\n]+)\|([^|\r\n]*)\|", re.MULTILINE)
 
 
 def ensure_dirs() -> None:

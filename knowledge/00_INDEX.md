@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-04-03
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 # Knowledge index
@@ -64,7 +64,9 @@ These documents under `knowledge/template/` describe the reusable template and i
 
 ## Fork inheritance
 
-[[decisions]] and [[journal]] start with the history of the template. A fork keeps these entries as its inherited record and appends its own entries below a heading that names the fork. A fork may keep `knowledge/template/` as reference or delete it. After a deletion, the links from inherited records to [[overview]] and [[lineage]] no longer resolve.
+[[decisions]] and [[journal]] start with the history of the template. A fork keeps these entries and appends its own entries below a heading that names the fork. Record the inherited commit there so that readers can recover the exact template state. Review the inherited open questions before assigning work. For example, publishing a template release belongs to the template maintainers.
+
+Keeping `knowledge/template/` preserves the references to [[overview]] and [[lineage]]. If the edition omits that folder, link to those documents at the inherited commit. Check the index, agent instructions, README and historical records for both Markdown links and wikilinks.
 
 ## Reading order by task
 
