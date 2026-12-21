@@ -491,3 +491,7 @@ Checked the [quickstart](../examples/offline-quickstart/README.md) against the r
 An incomplete `| Editor |` row consumed the opening pipe of the next row. When that row specified a normalised transcription, step 5 kept a line break that the edition had asked to join. The shared parser now reads each row independently as required by ADR-016. The regression test in `tests/test_data_contract.py` reproduces the failure with the old parser and checks the paragraph in the generated TEI. The [fork instructions](00_INDEX.md#fork-inheritance) also explain how to preserve references to the inherited template.
 
 The locked environment, Ruff lint and formatting checks and the full synthetic pytest suite passed on Windows. The check establishes the mapping for the sample paragraph. The edition team still decides how to transcribe its sources.
+
+### 2026-12-21 Planning a transcription run
+
+Step 3 now uses the same cache and chunk selection for the dry run and transcription. The preview distinguishes initial requests from possible retries. The tests cover partial and complete caches, forced processing and a preview without output writes. Ruff, the synthetic suite and the offline quickstart passed. The preview makes no provider request and establishes neither the final cost nor the quality of a transcription.

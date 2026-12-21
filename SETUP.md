@@ -94,6 +94,8 @@ A change to any layer is a new prompt state. Check the JSON and TEI mapping of c
 
 ### Pilot before a corpus run
 
+For each selected object, record the initial calls and possible JSON retries reported by the [transcription preview](reference/pipeline.md). A pending document may need no new calls if all its chunks are cached. Resolve any blocked document before asking for authorisation. The preview does not authorise a provider call.
+
 Fix a varied pilot sample in `03_CONTEXT.md` with its expected readings and unresolved cases. Check the inputs and output state of the pilot documents with `--dry-run`, which prints no prompt. The prompt layers are the files under `pipeline/prompts/` that the processing reference names, and each transcription records the layers and their hash that reached the model. Then run them one by one with `--object`, since `--sample N` takes the first N transcribable documents in inventory order. Inspect the results against the source images. Authorize a corpus-wide provider run only after that inspection. The [evaluation reference](reference/evaluation.md) states what a pilot establishes.
 
 ### Processing parameters

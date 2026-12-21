@@ -36,6 +36,7 @@ import re
 import sys
 import time
 import uuid
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -414,7 +415,7 @@ def _chunk_violations(result: object, expected: list[int]) -> list[str]:
     return problems
 
 
-def _cached_chunk(
+def _chunk_cache(
     prepared: PreparedDocument,
     chunk_images: list[Path],
     index: int,
@@ -422,15 +423,18 @@ def _cached_chunk(
     provider: str,
     model: str,
     force: bool,
-    provider_calls: list[dict] | None,
-) -> tuple[dict, list[dict]]:
-    """Return one verified chunk answer from the cache or from a provider call.
+) -> tuple[Path, dict, dict | None]:
+    """Inspect one chunk without calling a provider or writing a cache entry.
 
     The cache identity binds prompt, metadata, provider, model, temperature,
     image bytes and page range. An unreadable or contradictory entry blocks
     the document (stage "cache") rather than triggering a paid call.
     """
     expected = list(range(start, start + len(chunk_images)))
+    try:
+        image_state = source_image_state(chunk_images)
+    except OSError as exc:
+        raise ItemFailure("discovery", str(exc)) from exc
     identity = {
         "cache_version": CACHE_VERSION,
         "provider": provider,
@@ -438,7 +442,7 @@ def _cached_chunk(
         "temperature": TEMPERATURE,
         "prompt": prepared.prompt,
         "metadata": prepared.metadata,
-        "images": source_image_state(chunk_images),
+        "images": image_state,
         "object_id": prepared.doc_id,
         "chunk": index,
         "start": start,
@@ -465,7 +469,26 @@ def _cached_chunk(
             raise ItemFailure(
                 "cache", f"Invalid chunk cache {path}; retain it and rerun with --force"
             )
+        return path, identity, content
+    return path, identity, None
+
+
+def _cached_chunk(
+    prepared: PreparedDocument,
+    chunk_images: list[Path],
+    index: int,
+    start: int,
+    provider: str,
+    model: str,
+    force: bool,
+    provider_calls: list[dict] | None,
+) -> tuple[dict, list[dict]]:
+    path, identity, content = _chunk_cache(
+        prepared, chunk_images, index, start, provider, model, force
+    )
+    if content is not None:
         return content["result"], content["calls"]
+    expected = list(range(start, start + len(chunk_images)))
 
     result, calls = transcribe_chunk(
         chunk_images,
@@ -532,6 +555,14 @@ def merge_chunks(chunks: list[dict]) -> dict:
     }
 
 
+def _chunks(
+    images: list[Path], chunk_size: int
+) -> Iterator[tuple[list[Path], int, int]]:
+    """Keep dry runs and transcription on the same chunk and page numbers."""
+    for index, offset in enumerate(range(0, len(images), chunk_size)):
+        yield images[offset : offset + chunk_size], index, offset + 1
+
+
 def _transcribe_chunks(
     prepared: PreparedDocument,
     provider: str,
@@ -543,12 +574,12 @@ def _transcribe_chunks(
     """Run every chunk of the document and merge the verified answers."""
     results: list[dict] = []
     executed: list[dict] = []
-    for index, offset in enumerate(range(0, len(prepared.images), chunk_size)):
+    for images, index, start in _chunks(prepared.images, chunk_size):
         result, calls = _cached_chunk(
             prepared,
-            prepared.images[offset : offset + chunk_size],
+            images,
             index,
-            offset + 1,
+            start,
             provider,
             model,
             force,
@@ -723,11 +754,17 @@ def select_documents(
 
 
 def dry_run(
-    docs: list[dict], base_prompt: str, provider: str, model: str, force: bool
+    docs: list[dict],
+    base_prompt: str,
+    provider: str,
+    model: str,
+    force: bool,
+    chunk_size: int = CHUNK_SIZE,
 ) -> None:
     """List what a run would do without provider calls; exit 1 if any would fail."""
     print("DRY RUN, no provider calls:\n")
     blocked = 0
+    total = 0
     for doc in docs:
         try:
             prepared = _prepare(doc, base_prompt)
@@ -735,18 +772,30 @@ def dry_run(
             current = _existing_output_is_current(
                 out_path, prepared, provider, model, force
             )
+            pending = 0
+            if not current:
+                for images, index, start in _chunks(prepared.images, chunk_size):
+                    _, _, cached = _chunk_cache(
+                        prepared, images, index, start, provider, model, force
+                    )
+                    if cached is None:
+                        pending += 1
         except ItemFailure as failure:
             blocked += 1
             print(f"  [{failure.stage.upper()}] {doc.get('id')}: {failure.message}")
             continue
         status = "CURRENT" if current else "PENDING"
-        print(f"  [{status}] {prepared.doc_id}: {len(prepared.images)} image(s)")
+        total += pending
+        print(
+            f"  [{status}] {prepared.doc_id}: {len(prepared.images)} image(s), {pending} uncached chunk(s)"
+        )
     if blocked:
         print(
             f"\n{blocked} of {len(docs)} document(s) would fail with these options.",
             file=sys.stderr,
         )
         sys.exit(1)
+    print(f"Initial calls: {total}, possible JSON retries: {total}")
 
 
 def main() -> None:
@@ -779,7 +828,6 @@ def main() -> None:
     if args.delay < 0:
         parser.error("--delay must not be negative")
 
-    ensure_dirs()
     docs = select_documents(load_inventory(), args.object, args.all, args.sample)
     provider = TRANSCRIPTION_PROVIDER
     model = TRANSCRIPTION_MODEL
@@ -792,8 +840,9 @@ def main() -> None:
         print(f"ERROR: {output_error}.", file=sys.stderr)
         sys.exit(1)
     if args.dry_run:
-        dry_run(docs, base_prompt, provider, model, args.force)
+        dry_run(docs, base_prompt, provider, model, args.force, args.chunk_size)
         return
+    ensure_dirs()
     require_provider(provider, model)
 
     errors: list[dict] = []

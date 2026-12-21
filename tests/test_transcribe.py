@@ -538,6 +538,45 @@ def test_programming_error_is_not_labelled_as_a_provider_failure(
     assert error["error"].startswith("KeyError")
 
 
+def test_pilot_counts_only_uncached_chunks(monkeypatch, tmp_path, out_dir, capsys):
+    _use_images(monkeypatch, tmp_path, 3)
+    monkeypatch.setattr(step3, "call_llm", _obedient_model())
+    assert _transcribe(chunk_size=2) is None
+    monkeypatch.setattr(step3, "call_llm", forbid("dry run must not call a provider"))
+    args = ([{"id": "doc1"}], "prompt", "gemini", "m")
+    step3.dry_run(*args, False, 2)
+    assert "Initial calls: 0" in capsys.readouterr().out
+    (out_dir / "doc1.json").unlink()
+    files = sorted((tmp_path / "chunk-cache" / "doc1").glob("*.json"))
+    assert len(files) == 2
+    step3.dry_run(*args, False, 2)
+    assert "Initial calls: 0" in capsys.readouterr().out
+    files[0].unlink()
+    step3.dry_run(*args, False, 2)
+    assert "Initial calls: 1, possible JSON retries: 1" in capsys.readouterr().out
+    step3.dry_run(*args, True, 2)
+    assert "Initial calls: 2" in capsys.readouterr().out
+    files[1].write_text("{ damaged", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        step3.dry_run(*args, False, 2)
+    assert exc.value.code == 1
+    assert "[CACHE]" in capsys.readouterr().out
+    assert not files[0].exists()
+
+
+def test_dry_run_uses_requested_chunk_size_without_creating_output_dirs(
+    monkeypatch, tmp_path, capsys
+):
+    _prepare_main(monkeypatch, tmp_path, "--all", "--dry-run", "--chunk-size", "2")
+    _use_images(monkeypatch, tmp_path, 3)
+    monkeypatch.setattr(
+        step3, "ensure_dirs", forbid("dry run must not create output dirs")
+    )
+    monkeypatch.setattr(step3, "call_llm", forbid("dry run must not call a provider"))
+    step3.main()
+    assert "Initial calls: 2, possible JSON retries: 2" in capsys.readouterr().out
+
+
 def test_unreadable_chunk_cache_is_a_cache_error(
     monkeypatch, tmp_path, out_dir, images
 ):
