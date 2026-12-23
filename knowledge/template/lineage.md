@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-08-31
-updated: 2026-11-28
+updated: 2026-12-23
 ---
 
 # Lineage and case comparison
@@ -48,9 +48,9 @@ The [offline quickstart](../../examples/offline-quickstart/README.md) creates an
 
 ### Schuchardt test instance
 
-The local repository `hsa-letters-pipeline` was created from template commit `7328482`. It processed 18 letters from the Hugo Schuchardt Archiv (HSA) from prepared transcriptions through validation and TEI generation to interface and evaluation. All 18 TEI files were valid against TEI All at instance commit `a28dee27`. Automatic transcription through an external model service was not run because of invalid credentials. The run produced 16 findings about the template, and the blocking ones were later taken into the template.
+The repository `hsa-letters-pipeline` was created from template commit `7328482`. It processed 18 letters from the Hugo Schuchardt Archiv (HSA) from prepared transcriptions through validation and TEI generation to interface and evaluation. All 18 TEI files were valid against TEI All at instance commit `a28dee27`. Automatic transcription through an external model service was not run because of invalid credentials. The run produced 16 findings about the template, and the blocking ones were later taken into the template.
 
-The Schuchardt instance documents a technical run on real material. It is no fourth central edition case of this research line. The repository is local and unpublished, and its inherited documentation describes the older template state.
+The Schuchardt instance documents a technical run on real material. It is no fourth central edition case of this research line. The repository is not public, and its inherited documentation describes the older template state.
 
 ### Video demonstrations of September 2026
 
