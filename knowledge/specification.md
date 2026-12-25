@@ -199,7 +199,7 @@ Acceptance criterion: on a page with an uncertain word, a gap, a deletion and an
 
 Status: proposal (agent), 2026-12-25, occasion open.
 
-Today: not met in the viewer. The TEI distinguishes these cases ([base mapping](../reference/tei-mapping.md#body)). `extract_pages` in `pipeline/06_build_frontend.py` keeps only the text of the elements, so an uncertain word looks certain, a gap disappears, and deleted and added words stand side by side unmarked. The plain-text export has the same limit.
+Today: met for the marks of the [base mapping](../reference/tei-mapping.md#body). The viewer shows each with a sign of its own and explains the signs below the text (`test_the_reading_view_names_every_mark`), and the plain-text export repeats the markers of the transcription (`test_uncertain_deleted_added_and_illegible_text_stay_distinct`). Further elements of an enriched TEI, such as `choice` or `supplied`, stay undistinguished until the edition adds them. No reader has tried the signs.
 
 Derivation: transcription conventions in [[03_CONTEXT#Transcription conventions]].
 

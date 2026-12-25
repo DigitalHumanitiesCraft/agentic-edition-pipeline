@@ -65,6 +65,16 @@ from review_state import workflow
 ERRORS_DIR = RESULTS_DIR / "frontend"
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 
+# Editorial marks travel through the whitespace normalisation of a page as
+# control characters, which XML 1.0 forbids in text, so no source can forge one.
+_MARK_OPEN = {"del": "\x01", "add": "\x02", "unclear": "\x03"}
+_MARK_CLOSE = "\x04"
+_GAP = "\x05"
+_GAP_END = "\x06"
+_MARK_KIND = {char: kind for kind, char in _MARK_OPEN.items()}
+_EMPTY_MARK = re.compile("[\x01-\x03]\x04")
+_MARK_TOKENS = re.compile("([\x01-\x04]|\x05[0-9]*\x06)")
+
 
 def _text_of(element: etree._Element | None) -> str:
     """Get the text content of an element, or empty string if None."""
@@ -115,6 +125,40 @@ def _normalize_page_text(text: str) -> str:
     return text.strip()
 
 
+def _marked_page(text: str) -> dict:
+    """Split a page into its text with convention markers and its marked runs.
+
+    ``text`` repeats the marker syntax of the transcription, so an export stays
+    as explicit as its source. ``runs`` is present only on a page with marks and
+    lists the pieces the viewer distinguishes, each with the marks around it.
+    """
+    while _EMPTY_MARK.search(text):
+        text = _EMPTY_MARK.sub("", text)
+    plain: list[str] = []
+    runs: list[dict] = []
+    active: list[str] = []
+    for token in _MARK_TOKENS.split(text):
+        if not token:
+            continue
+        if token in _MARK_KIND:
+            active.append(_MARK_KIND[token])
+            plain.append({"del": "~~", "add": "{", "unclear": ""}[active[-1]])
+        elif token == _MARK_CLOSE:
+            plain.append({"del": "~~", "add": "}", "unclear": "[?]"}[active.pop()])
+        elif token.startswith(_GAP):
+            quantity = token[1:-1]
+            plain.append(f"[... ~{quantity} chars]" if quantity else "[...]")
+            gap = {"text": "", "marks": [*active, "gap"]}
+            runs.append({**gap, "quantity": int(quantity)} if quantity else gap)
+        else:
+            plain.append(token)
+            runs.append({"text": token, "marks": list(active)})
+    page: dict = {"text": "".join(plain)}
+    if any(run["marks"] for run in runs):
+        page["runs"] = runs
+    return page
+
+
 def _local_name(element: etree._Element) -> str:
     """Return the namespace-independent local name of an XML element."""
     return etree.QName(element).localname
@@ -136,7 +180,8 @@ def extract_pages(root: etree._Element) -> list[dict]:
 
     TEI ``pb/@n`` is an arbitrary source label, so the viewer uses document
     order as its numeric sequence and preserves ``@n`` separately as label.
-    A TEI body without page breaks becomes one viewer page.
+    A TEI body without page breaks becomes one viewer page. Uncertain, deleted
+    and added text and gaps keep their distinction (see ``_marked_page``).
     """
     body = root.find(f".//{{{TEI_NS}}}body")
     if body is None:
@@ -147,13 +192,16 @@ def extract_pages(root: etree._Element) -> list[dict]:
     page_parts: list[list[str]] = []
     pages: list[dict] = []
     current_parts: list[str] | None = None
+    open_marks: list[str] = []
 
     def start_page(page_break: etree._Element | None = None) -> None:
         nonlocal current_parts
+        # A mark that crosses the page break ends here and continues there.
+        append_text(_MARK_CLOSE * len(open_marks))
         sequence = len(pages) + 1
         label = page_break.get("n", "") if page_break is not None else ""
         facs_pointer = page_break.get("facs", "") if page_break is not None else ""
-        current_parts = []
+        current_parts = list(open_marks)
         page_parts.append(current_parts)
         pages.append(
             {
@@ -176,6 +224,19 @@ def extract_pages(root: etree._Element) -> list[dict]:
                 start_page(child)
             elif name == "lb":
                 append_text("\n")
+            elif name == "gap":
+                quantity = child.get("quantity", "")
+                counted = child.get("unit", "character") in {"character", "chars"}
+                extent = (
+                    quantity if counted and re.fullmatch("[0-9]+", quantity) else ""
+                )
+                append_text(f"{_GAP}{extent}{_GAP_END}")
+            elif name in _MARK_OPEN:
+                append_text(_MARK_OPEN[name])
+                open_marks.append(_MARK_OPEN[name])
+                walk(child)
+                open_marks.pop()
+                append_text(_MARK_CLOSE)
             else:
                 walk(child)
                 if name in {"p", "ab", "head", "item", "note"}:
@@ -188,7 +249,7 @@ def extract_pages(root: etree._Element) -> list[dict]:
     walk(body)
 
     for page, parts in zip(pages, page_parts, strict=True):
-        page["text"] = _normalize_page_text("".join(parts))
+        page.update(_marked_page(_normalize_page_text("".join(parts))))
     return pages
 
 

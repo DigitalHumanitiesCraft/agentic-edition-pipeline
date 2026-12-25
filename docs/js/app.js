@@ -202,6 +202,7 @@ function renderViewer(id) {
   viewer = {
     image: element("div", undefined, imagePanel, "panel-image"),
     text: element("div", undefined, textPanel, "panel-text"),
+    legend: element("p", undefined, textPanel, "text-legend"),
     review: element("div", undefined, textPanel),
     prev: element("button", "Vorherige Seite", pageNav),
     counter: element("span", undefined, pageNav, "page-counter"),
@@ -212,6 +213,50 @@ function renderViewer(id) {
   viewer.prev.addEventListener("click", () => navigatePage(-1));
   viewer.next.addEventListener("click", () => navigatePage(1));
   showPage();
+}
+
+// Every mark has a visible sign and a spoken label, so none depends on colour.
+const MARKS = {
+  unclear: {tag: "span", label: "unsichere Lesung", legend: "unsichere Lesung", sample: "Wort"},
+  gap: {tag: "span", legend: "unlesbare Stelle", sample: "[…]"},
+  del: {tag: "del", label: "in der Quelle gestrichen", legend: "gestrichen", sample: "Wort"},
+  add: {tag: "ins", label: "in der Quelle eingefügt", legend: "eingefügt", sample: "Wort"}
+};
+
+function appendMark(kind, text, parent) {
+  const mark = MARKS[kind];
+  const node = element(mark.tag, text, parent, `mark-${kind}`);
+  if (mark.label) {
+    node.title = mark.label;
+    element("span", ` (${mark.label}) `, node, "visually-hidden");
+  }
+  return node;
+}
+
+function showText(page) {
+  viewer.text.replaceChildren();
+  viewer.legend.replaceChildren();
+  if (!page.runs) {
+    viewer.text.textContent = page.text || "(kein Text)";
+    return;
+  }
+  for (const run of page.runs) {
+    if (run.marks.length === 0) {
+      element("span", run.text, viewer.text);
+      continue;
+    }
+    let parent = viewer.text;
+    for (const kind of run.marks.slice(0, -1)) parent = appendMark(kind, "", parent);
+    const kind = run.marks[run.marks.length - 1];
+    const extent = run.quantity ? `, etwa ${run.quantity} Zeichen` : "";
+    appendMark(kind, kind === "gap" ? `[unlesbar${extent}]` : run.text, parent);
+  }
+  for (const [kind, mark] of Object.entries(MARKS)) {
+    if (!page.runs.some(run => run.marks.includes(kind))) continue;
+    const entry = element("span", undefined, viewer.legend);
+    element(mark.tag, mark.sample, entry, `mark-${kind}`);
+    element("span", ` ${mark.legend}`, entry);
+  }
 }
 
 function showPage() {
@@ -227,7 +272,7 @@ function showPage() {
   } else {
     viewer.image.replaceChildren(element("span", pg.image ? "Bildadresse nicht zulässig" : "Kein Bild verfügbar", undefined, "no-image"));
   }
-  viewer.text.textContent = pg.text || "(kein Text)";
+  showText(pg);
   viewer.counter.textContent = `Seite ${label} (${state.currentPage + 1} von ${pages.length})`;
   viewer.prev.disabled = state.currentPage === 0;
   viewer.next.disabled = state.currentPage >= pages.length - 1;

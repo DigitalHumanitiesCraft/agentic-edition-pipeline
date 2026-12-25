@@ -496,6 +496,18 @@ The locked environment, Ruff lint and formatting checks and the full synthetic p
 
 Step 3 now uses the same cache and chunk selection for the dry run and transcription. The preview distinguishes initial requests from possible retries. The tests cover partial and complete caches, forced processing and a preview without output writes. Ruff, the synthetic suite and the offline quickstart passed. The preview makes no provider request and establishes neither the final cost nor the quality of a transcription.
 
+### 2026-12-25 Source marks in the reading view
+
+#### Goal
+
+Show uncertain, illegible, deleted and added text in the viewer, the gap that story US-13 of the [[specification]] had named. The operator approved the change.
+
+#### Result
+
+Step 6 passes the four marks of the TEI to the viewer as `runs` of a page, and `docs/js/app.js` shows each with a visible sign, a label for screen readers and a legend that lists only the marks of the page. `text` now repeats the marker syntax of the transcription, so the plain-text export no longer hides a doubtful reading. A page without marks is published as before. Existing editions show the marks after the next run of step 6.
+
+The page was checked in a browser at desktop and phone width with a constructed example. No edition with real sources was rebuilt.
+
 ### 2026-12-25 Epics and user stories of the pipeline
 
 #### Goal

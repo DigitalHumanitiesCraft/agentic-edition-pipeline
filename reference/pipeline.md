@@ -121,7 +121,7 @@ uv run python pipeline/06_build_frontend.py
 uv run python pipeline/06_build_frontend.py --serve
 ```
 
-Step 6 reads `results/tei/*.xml`, their step-5 reports and the project title. It writes `docs/data/catalog.json`, `docs/data/{id}.json`, `docs/tei/{id}.xml` and verified image snapshots under `docs/images/{id}/`, and removes obsolete files from that set. Every run rebuilds all objects. A TEI file whose step-5 report names another derivation is left over from a failed regeneration and is refused. Step 6 builds external TEI without a report, and the publication gate blocks it unless a canonical transcription records its acceptance.
+Step 6 reads `results/tei/*.xml`, their step-5 reports and the project title. It writes `docs/data/catalog.json`, `docs/data/{id}.json`, `docs/tei/{id}.xml` and verified image snapshots under `docs/images/{id}/`, and removes obsolete files from that set. Every run rebuilds all objects. In the page data, `text` uses the marker syntax of the transcription for `unclear`, `gap`, `del` and `add`, and `runs` lists the marked pieces the viewer displays on pages that have any. A TEI file whose step-5 report names another derivation is left over from a failed regeneration and is refused. Step 6 builds external TEI without a report, and the publication gate blocks it unless a canonical transcription records its acceptance.
 
 `--serve` previews `docs/` at http://127.0.0.1:8080/ after a successful build. The preview and the review server both default to port 8080, so run one at a time or give the review server another `--port`.
 

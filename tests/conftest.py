@@ -542,6 +542,9 @@ if (scenario.viewer !== null) {
   for (const listener of windowListeners.hashchange ?? []) listener();
   await settle(() => app.querySelector("h2") !== null);
   result.title = app.querySelector("h2").textContent;
+  result.marks = Object.fromEntries(["unclear", "del", "add", "gap"].map(kind =>
+    [kind, app.querySelector(".panel-text")?.querySelector(".mark-" + kind)?.textContent ?? null]));
+  result.legend = app.querySelector(".text-legend")?.textContent ?? null;
   result.links = app.querySelectorAll("a").map(a => ({text: a.textContent, href: a.href, download: a.download ?? null}));
 }
 process.stdout.write(JSON.stringify(result));
@@ -557,7 +560,8 @@ def render_frontend(
     """Render the static frontend under Node and describe what it shows.
 
     Returns the catalog headers and row cells, the titles left visible by a
-    search query, and the viewer title and links of one object.
+    search query, and the viewer title, links, first text marks and legend of
+    one object.
     """
     node = shutil.which("node")
     if node is None:

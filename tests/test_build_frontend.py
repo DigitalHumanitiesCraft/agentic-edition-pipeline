@@ -253,6 +253,66 @@ def test_tei_without_page_break_becomes_one_viewer_page():
     ]
 
 
+def _body(content: str):
+    return step6.etree.fromstring(
+        f'<TEI xmlns="{TEI_NS}"><text><body>{content}</body></text></TEI>'.encode()
+    )
+
+
+def test_uncertain_deleted_added_and_illegible_text_stay_distinct():
+    page = step6.extract_pages(
+        _body(
+            "<p>An <unclear>Hans</unclear>, <del>alt</del> <add>neu</add>\n"
+            '<gap reason="illegible" quantity="12" unit="character"/></p>'
+        )
+    )[0]
+
+    assert page["text"] == "An Hans[?], ~~alt~~ {neu}\n[... ~12 chars]"
+    assert page["runs"] == [
+        {"text": "An ", "marks": []},
+        {"text": "Hans", "marks": ["unclear"]},
+        {"text": ", ", "marks": []},
+        {"text": "alt", "marks": ["del"]},
+        {"text": " ", "marks": []},
+        {"text": "neu", "marks": ["add"]},
+        {"text": "\n", "marks": []},
+        {"text": "", "marks": ["gap"], "quantity": 12},
+    ]
+
+
+def test_marks_nest_and_continue_after_a_page_break():
+    pages = step6.extract_pages(
+        _body(
+            '<pb n="1"/><p>a <del>b <unclear>c</unclear>'
+            '<pb n="2"/>d</del> e<gap unit="line" quantity="2"/></p>'
+        )
+    )
+
+    assert [page["text"] for page in pages] == ["a ~~b c[?]~~", "~~d~~ e[...]"]
+    assert pages[0]["runs"][2] == {"text": "c", "marks": ["del", "unclear"]}
+
+
+def test_the_reading_view_names_every_mark(site):
+    content = (
+        "<p>An <unclear>Hans</unclear> <del>alt</del> <add>neu</add>"
+        '<gap reason="illegible" quantity="12" unit="character"/></p>'
+    )
+    _tei(site, "marks.xml", minimal_tei(content))
+    assert step6.build_all()[0] == []
+
+    shown = render_frontend(
+        REPOSITORY_ROOT / "docs/js/app.js", site.docs, viewer="marks"
+    )
+
+    assert shown["marks"] == {
+        "unclear": "Hans (unsichere Lesung) ",
+        "del": "alt (in der Quelle gestrichen) ",
+        "add": "neu (in der Quelle eingefügt) ",
+        "gap": "[unlesbar, etwa 12 Zeichen]",
+    }
+    assert "unlesbare Stelle" in shown["legend"]
+
+
 # Facsimiles
 
 
