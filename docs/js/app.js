@@ -181,33 +181,44 @@ function renderViewer(id) {
   const header = element("div", undefined, app, "viewer-header");
   element("h2", obj.title || id, header);
   badge(obj.status, header);
+  const pageNav = element("div", undefined, header, "page-nav");
   const actions = element("div", undefined, header, "viewer-actions");
-  const a = element("a", "TEI-XML herunterladen", actions, "btn");
+  element("span", "Herunterladen:", actions, "actions-label");
+  const a = element("a", "TEI-XML", actions, "btn");
+  a.setAttribute("aria-label", "TEI-XML herunterladen");
   a.href = "tei/" + encodeURIComponent(id) + ".xml";
   a.download = id + ".xml";
-  const plaintext = element("button", "Plaintext exportieren", actions, "btn");
+  const plaintext = element("button", "Text", actions, "btn");
+  plaintext.setAttribute("aria-label", "Text herunterladen");
   plaintext.type = "button";
   plaintext.addEventListener("click", () => exportPlaintext(id));
-  element("a", "Zum Katalog", actions, "btn").href = "#catalog";
   if (!pages.length) {
+    pageNav.remove();
     element("p", "Keine Seiten vorhanden.", app, "catalog-empty");
     return;
   }
   const panels = element("div", undefined, app, "viewer-panels");
   const imagePanel = element("section", undefined, panels, "panel");
   imagePanel.setAttribute("aria-label", "Faksimile");
-  const textPanel = element("section", undefined, panels, "panel");
+  const reading = element("div", undefined, panels, "reading-column");
+  const textPanel = element("section", undefined, reading, "panel");
   textPanel.setAttribute("aria-label", "Text");
-  const pageNav = element("div", undefined, app, "page-nav");
   viewer = {
+    panels,
+    imagePanel,
+    reading,
     image: element("div", undefined, imagePanel, "panel-image"),
     text: element("div", undefined, textPanel, "panel-text"),
     legend: element("p", undefined, textPanel, "text-legend"),
-    review: element("div", undefined, textPanel),
-    prev: element("button", "Vorherige Seite", pageNav),
+    side: element("div", undefined, reading, "reading-side"),
+    prev: element("button", "Vorherige", pageNav),
     counter: element("span", undefined, pageNav, "page-counter"),
-    next: element("button", "Nächste Seite", pageNav)
+    next: element("button", "Nächste", pageNav)
   };
+  viewer.imageNote = element("p", undefined, viewer.side, "image-note");
+  viewer.review = element("div", undefined, viewer.side);
+  viewer.prev.setAttribute("aria-label", "Vorherige Seite");
+  viewer.next.setAttribute("aria-label", "Nächste Seite");
   viewer.prev.type = "button";
   viewer.next.type = "button";
   viewer.prev.addEventListener("click", () => navigatePage(-1));
@@ -270,10 +281,19 @@ function showPage() {
     img.alt = "Faksimile Seite " + label;
     viewer.image.replaceChildren(img);
   } else {
-    viewer.image.replaceChildren(element("span", pg.image ? "Bildadresse nicht zulässig" : "Kein Bild verfügbar", undefined, "no-image"));
+    viewer.image.replaceChildren();
   }
+  // Without a facsimile its half would stay empty, so the text takes the room.
+  viewer.imagePanel.hidden = !src;
+  viewer.panels.className = src ? "viewer-panels with-image" : "viewer-panels text-only";
+  viewer.imageNote.textContent = src ? "" : pg.image ? "Bildadresse nicht zulässig" : "Zu dieser Seite ist kein Bild hinterlegt.";
   showText(pg);
-  viewer.counter.textContent = `Seite ${label} (${state.currentPage + 1} von ${pages.length})`;
+  // A page is read from its top, also after leaving a scrolled one.
+  viewer.imagePanel.scrollTop = 0;
+  viewer.reading.scrollTop = 0;
+  viewer.counter.textContent = label === String(state.currentPage + 1)
+    ? `Seite ${label} von ${pages.length}`
+    : `Seite ${label} (${state.currentPage + 1} von ${pages.length})`;
   viewer.prev.disabled = state.currentPage === 0;
   viewer.next.disabled = state.currentPage >= pages.length - 1;
   viewer.review.replaceChildren();

@@ -99,7 +99,7 @@ Acceptance criterion: for any page I see image and text together and can make ou
 
 Status: proposal (agent), 2026-12-25, occasion open.
 
-Today: partly. The viewer in `docs/js/app.js` shows both side by side and moves them together, and step 6 refuses an image that differs from the transcribed one (`test_frontend_blocks_facsimile_bytes_that_differ_from_tei_provenance`). It offers no enlargement and no way from a word to its place in the image. No test checks the side-by-side view.
+Today: partly. The viewer in `docs/js/app.js` shows both side by side, each scrolling on its own, and turns their pages together, and step 6 refuses an image that differs from the transcribed one (`test_frontend_blocks_facsimile_bytes_that_differ_from_tei_provenance`). It offers no enlargement and no way from a word to its place in the image. No test checks the side-by-side view.
 
 Derivation: facsimile zoom in [[overview#Open requirements]].
 

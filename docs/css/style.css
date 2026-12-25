@@ -109,26 +109,41 @@ main {
 .badge-accepted { background: var(--color-status-accepted-bg); color: var(--color-status-accepted); }
 
 /* Viewer layout */
+/* Facsimile and text need the full width; the catalogue keeps its readable measure. */
+main:has(.viewer-panels), body:has(.viewer-panels) .header-inner { max-width: none; }
 .viewer-header {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center;
   flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);
 }
 .viewer-header h2 { margin: 0; font-size: 1.25rem; }
 .viewer-actions, .review-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.viewer-panels {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg); min-height: 60vh;
+.viewer-actions { margin-left: auto; align-items: center; }
+.viewer-header .page-nav { margin-left: var(--space-md); }
+.actions-label { font-size: 0.9rem; color: var(--color-text-muted); }
+/* Image and text fill the window and scroll on their own, so both stay in view. */
+.with-image {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg); flex: 1; min-height: 24rem;
 }
+@media (min-width: 769px) and (min-height: 600px) {
+  body:has(.with-image) { height: 100dvh; }
+  main:has(.with-image), main:has(.with-image) #app { display: flex; flex-direction: column; min-height: 0; }
+  main:has(.with-image) #app { flex: 1; }
+}
+.with-image .reading-column { min-height: 0; overflow: auto; }
+.text-only .reading-column {
+  display: grid; grid-template-columns: minmax(0, 46rem) minmax(16rem, 30rem);
+  gap: var(--space-lg); align-items: start;
+}
+.image-note { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+.image-note:empty { display: none; }
 .panel {
   min-width: 0; overflow: auto;
   border: 1px solid var(--color-border); border-radius: var(--radius);
   background: var(--color-surface);
 }
-.panel-image {
-  display: flex; align-items: center; justify-content: center; padding: var(--space-md);
-}
-.panel-image img { max-width: 100%; height: auto; }
-.panel-image .no-image { color: var(--color-text-muted); font-style: italic; }
+.panel-image { padding: var(--space-md); }
+.panel-image img { display: block; width: 100%; height: auto; }
 .panel-text {
   padding: var(--space-md); white-space: pre-wrap;
   font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.8;
@@ -153,8 +168,7 @@ main {
 }
 
 /* Review panel */
-.review-panel { padding: var(--space-md); border-top: 1px solid var(--color-border); }
-.review-panel h3 { margin-top: 0; }
+.review-panel { padding: var(--space-sm) 0; }
 .review-panel p { font-size: 0.9rem; }
 .review-panel details { margin-block: var(--space-sm); }
 .review-panel summary { cursor: pointer; color: var(--color-accent); }
@@ -172,11 +186,10 @@ main {
 
 /* Page navigation */
 .page-nav {
-  display: flex; align-items: center; justify-content: center;
-  gap: var(--space-md); margin-top: var(--space-lg);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm);
 }
 .page-nav button {
-  padding: var(--space-sm) var(--space-md); font-size: 0.9rem;
+  padding: var(--space-sm) var(--space-md); font-size: 0.85rem;
   font-family: var(--font-stack); background: var(--color-accent);
   color: var(--color-on-accent); border: none; border-radius: var(--radius); cursor: pointer;
 }
@@ -197,7 +210,9 @@ main {
 /* Responsive: mobile */
 @media (max-width: 768px) {
   .header-inner { flex-direction: column; gap: var(--space-sm); }
-  .viewer-panels { grid-template-columns: 1fr; }
+  .with-image, .text-only .reading-column { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+  .with-image .reading-column { overflow: visible; }
+  .viewer-actions, .viewer-header .page-nav { margin-left: 0; }
   .catalog-table { font-size: 0.85rem; }
   .catalog-table td, .sort-button { padding: var(--space-xs) var(--space-sm); }
   /* Six columns cannot fit a phone width; only the table scrolls, at the cost of its sticky header. */
@@ -206,7 +221,8 @@ main {
 
 @media print {
   header, nav, .notice, .search-input, .page-nav, .viewer-actions, .review-form { display: none; }
-  .viewer-panels { grid-template-columns: 1fr; }
+  .with-image, .text-only .reading-column { display: block; height: auto; }
+  .with-image .reading-column, .panel { overflow: visible; }
   body { font-size: 11pt; }
   main { max-width: 100%; padding: 0; }
 }

@@ -523,3 +523,19 @@ Each story was compared with the code and the names and content of the tests. Th
 #### Next steps
 
 Editors or readers adopt, change or reject the stories. No occasion is set.
+
+### 2026-12-25 Reading view uses the whole window
+
+#### Goal
+
+Remove the empty image panel and the unused width that the operator had seen in the reading view.
+
+#### Result
+
+With a facsimile, image and text fill the window side by side and scroll separately. Without one, the text takes the left column in a readable measure and the working state or the correction editor stands beside it. The page buttons moved beside the title, and the second link to the catalogue is gone. On a narrow screen everything is stacked. The heading of the working state remains as a name for screen readers.
+
+The view was checked in a browser with a letter with and without facsimile and with the local correction editor, at desktop and phone width. A reader without prior knowledge named the ambiguous labels of the page and download buttons, which were then changed.
+
+#### Next steps
+
+The facsimile still has no enlargement, as story US-05 of the [[specification]] records.

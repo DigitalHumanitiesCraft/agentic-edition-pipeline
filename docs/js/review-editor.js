@@ -58,7 +58,7 @@ export async function mountReview(host, object, pageIndex, onSaved) {
   const local = ["127.0.0.1", "localhost"].includes(location.hostname) && await reviewServiceAvailable();
   if (!alive() || (!local && !workflow?.changes.length)) return;
   const section = element("section", undefined, host, "review-panel");
-  element("h3", "Bearbeitungsstand", section);
+  section.setAttribute("aria-label", "Bearbeitungsstand");
   if (workflow?.changes.length) {
     const history = element("details", undefined, section);
     element("summary", "TEI-Herkunft und Änderungen", history);
