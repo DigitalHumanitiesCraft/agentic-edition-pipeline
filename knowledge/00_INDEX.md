@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: complete
 created: 2026-04-03
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Knowledge index
@@ -48,10 +48,11 @@ These documents under `reference/` describe the behaviour of the supplied code. 
 
 ### Template knowledge
 
-These documents under `knowledge/template/` describe the reusable template and its origin.
+These documents describe the reusable template and its origin. [[overview]] and [[lineage]] lie under `knowledge/template/`. [[specification]] lies beside the numbered documents and is not filled by a fork, which records the tasks of its own users in [[05_DESIGN]].
 
 | Document | Content |
 |---|---|
+| [[specification]] | Personas, epics and user stories of the pipeline, with pointers to requirements, functions and decisions |
 | [[overview]] | Purpose, conceptual basis, reuse, implemented scope and open requirements of the template |
 | [[lineage]] | Edition cases, technical sources, test artefacts and the case comparison behind the shared core |
 

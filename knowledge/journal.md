@@ -10,7 +10,7 @@ method:
   url: https://lisa.gerda-henkel-stiftung.de/digitale_geschichte_pollin
 status: active
 created: 2026-04-03
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Journal
@@ -495,3 +495,19 @@ The locked environment, Ruff lint and formatting checks and the full synthetic p
 ### 2026-12-21 Planning a transcription run
 
 Step 3 now uses the same cache and chunk selection for the dry run and transcription. The preview distinguishes initial requests from possible retries. The tests cover partial and complete caches, forced processing and a preview without output writes. Ruff, the synthetic suite and the offline quickstart passed. The preview makes no provider request and establishes neither the final cost nor the quality of a transcription.
+
+### 2026-12-25 Epics and user stories of the pipeline
+
+#### Goal
+
+Describe what editors and readers want to do with an edition built from the template, following Scholar-Centred Design.
+
+#### Result
+
+The new [[specification]] names personas, epics and user stories, each with acceptance criterion, status and derivation, and points to the existing requirements, functions and decisions. All stories are proposals of an agent, and no researcher has confirmed one. [[00_INDEX]] lists the document. The configuration documents of an edition and the template overview are unchanged.
+
+Each story was compared with the code and the names and content of the tests. The comparison found that the viewer shows uncertain, deleted and added words without distinction and leaves out gaps, although the TEI records them. It also found that the findings of step 4 do not reach the viewer. The tests were not run in this session. No code changed.
+
+#### Next steps
+
+Editors or readers adopt, change or reject the stories. No occasion is set.

@@ -273,7 +273,7 @@ README and setup mixed the general template with its historical edition cases an
 
 #### Processing
 
-The numbered scripts keep their interfaces. Alternative entry points and dependencies are documented. Quality assessment, RelaxNG validation and scholarly acceptance are separate operations. Design specifies the inspection tasks with the first sample and with new findings. Fixed sets of epics or user stories are dropped.
+The numbered scripts keep their interfaces. Alternative entry points and dependencies are documented. Quality assessment, RelaxNG validation and scholarly acceptance are separate operations. Design specifies the inspection tasks with the first sample and with new findings. Fixed sets of epics or user stories are dropped. By operator order of 25 December 2026 the pipeline itself has epics and user stories in [[specification]]. A fork still derives its own from its sources and readers.
 
 #### Write-back
 
